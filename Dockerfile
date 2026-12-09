@@ -30,11 +30,17 @@ COPY --from=fetch /usr/local/bin/xray /usr/local/bin/xray
 # 核心检查点：一定要有这行拷贝 cloudflared 的代码
 COPY --from=fetch-cf /usr/local/bin/cloudflared /usr/local/bin/cloudflared
 
+# 创建配置文件目录
+RUN mkdir -p /root/.cloudflared
+
+# 拷贝你的本地配置和凭证（原封不动放进去）
+COPY config.yml /root/.cloudflared/config.yml
+COPY 6bca8840-f1d3-4c37-842e-82db2f61723a.json /root/.cloudflared/6bca8840-f1d3-4c37-842e-82db2f61723a.json
+COPY cert.pem /root/.cloudflared/cert.pem
+
+
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
-
-# 声明 Tunnel Token 环境变量，部署时通过 -e 传入
-ENV TUNNEL_TOKEN=""
 
 # EXPOSE 在 Unikraft Cloud 上会被忽略（以 -p 发布端口为准），写在这里只作文档。
 EXPOSE 8080 8081
