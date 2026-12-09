@@ -67,15 +67,16 @@ else
 fi
 
 # ================= 新增 Cloudflared Tunnel 启动逻辑 =================
-if [ -n "${TUNNEL_TOKEN:-}" ]; then
-  echo "[entrypoint] Starting cloudflared tunnel..."
-  # 让 cloudflared 在后台运行，--protocol http2 提升连接稳定性
-  cloudflared tunnel --no-autoupdate --protocol http2 run --token "${TUNNEL_TOKEN}" &
-  # 给隧道留出 1 秒的初始化时间（非必须，但更稳妥）
-  sleep 1
-else
-  echo "[entrypoint] TUNNEL_TOKEN 未设置，跳过 cloudflared 启动。"
-fi
+echo "[entrypoint] Starting cloudflared Quick Tunnel..."
+# 启动快速隧道，指向 XHTTP 的 8081 端口，并把日志输出到 /tmp/cf.log
+/usr/local/bin/cloudflared tunnel --no-autoupdate --protocol http2 --url http://localhost:8081 > /tmp/cf.log 2>&1 &
+# 给隧道留出 2 秒的建立时间
+sleep 2
+# 把分配的临时域名打印到主日志里，方便你直接看
+echo "=================================================="
+echo "你的 Cloudflare 临时节点域名是："
+cat /tmp/cf.log | grep -o 'https://.*\.trycloudflare\.com' || echo "暂时未获取到域名，请去日志里找 trycloudflare.com"
+echo "=================================================="
 # =================================================================
 
 exec /usr/local/bin/xray run -c /etc/xray/config.json
