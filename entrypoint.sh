@@ -65,4 +65,17 @@ if [ -n "${DOMAIN:-}" ]; then
 else
   echo "[entrypoint] 提示：加环境变量 DOMAIN=<你的域名> 再重启，日志里会直接打印节点链接（可复制导入）"
 fi
+
+# ================= 新增 Cloudflared Tunnel 启动逻辑 =================
+if [ -n "${TUNNEL_TOKEN:-}" ]; then
+  echo "[entrypoint] Starting cloudflared tunnel..."
+  # 让 cloudflared 在后台运行，--protocol http2 提升连接稳定性
+  cloudflared tunnel --no-autoupdate --protocol http2 run --token "${TUNNEL_TOKEN}" &
+  # 给隧道留出 1 秒的初始化时间（非必须，但更稳妥）
+  sleep 1
+else
+  echo "[entrypoint] TUNNEL_TOKEN 未设置，跳过 cloudflared 启动。"
+fi
+# =================================================================
+
 exec /usr/local/bin/xray run -c /etc/xray/config.json
