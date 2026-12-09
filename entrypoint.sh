@@ -66,17 +66,19 @@ else
   echo "[entrypoint] 提示：加环境变量 DOMAIN=<你的域名> 再重启，日志里会直接打印节点链接（可复制导入）"
 fi
 
-# ================= 新增 Cloudflared Tunnel 启动逻辑 =================
-echo "[entrypoint] Starting cloudflared Quick Tunnel..."
-# 启动快速隧道，指向 XHTTP 的 8081 端口，并把日志输出到 /tmp/cf.log
-/usr/local/bin/cloudflared tunnel --no-autoupdate --protocol http2 --url http://localhost:8081 > /tmp/cf.log 2>&1 &
-# 给隧道留出 2 秒的建立时间
-sleep 2
-# 把分配的临时域名打印到主日志里，方便你直接看
-echo "=================================================="
-echo "你的 Cloudflare 临时节点域名是："
-cat /tmp/cf.log | grep -o 'https://.*\.trycloudflare\.com' || echo "暂时未获取到域名，请去日志里找 trycloudflare.com"
-echo "=================================================="
-# =================================================================
+# ... (保留前面生成 config.json 和打印日志的代码) ...
+
+# ====== 启动 cloudflared (本地配置文件模式) ======
+if [ -f "/root/.cloudflared/config.yml" ]; then
+    echo "[entrypoint] Starting cloudflared tunnel with local config..."
+    # 使用 --config 明确指定配置文件路径，在后台运行
+    cloudflared tunnel --no-autoupdate --protocol http2 --config /root/.cloudflared/config.yml run &
+    sleep 1
+else
+    echo "[entrypoint] config.yml not found, skipping cloudflared."
+fi
+# ===============================================
+
+# 前台启动 Xray
 
 exec /usr/local/bin/xray run -c /etc/xray/config.json
