@@ -16,8 +16,15 @@ RUN apk add --no-cache curl unzip ca-certificates \
  && install -m 0755 /tmp/xray/xray /usr/local/bin/xray \
  && /usr/local/bin/xray version
 
+# 新增阶段：下载 cloudflared
+FROM alpine:latest AS fetch-cf
+RUN apk add --no-cache curl ca-certificates \
+ && curl -fsSL -o /usr/local/bin/cloudflared \
+      "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64" \
+ && chmod +x /usr/local/bin/cloudflared
+
 FROM alpine:latest
-RUN apk add --no-cache ca-certificates cloudflared
+RUN apk add --no-cache ca-certificates
 COPY --from=fetch /usr/local/bin/xray /usr/local/bin/xray
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
