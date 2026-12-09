@@ -17,10 +17,14 @@ RUN apk add --no-cache curl unzip ca-certificates \
  && /usr/local/bin/xray version
 
 FROM alpine:latest
-RUN apk add --no-cache ca-certificates
+RUN apk add --no-cache ca-certificates cloudflared
 COPY --from=fetch /usr/local/bin/xray /usr/local/bin/xray
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
+
+# 声明 Tunnel Token 环境变量，部署时通过 -e 传入
+ENV TUNNEL_TOKEN=""
+
 # EXPOSE 在 Unikraft Cloud 上会被忽略（以 -p 发布端口为准），写在这里只作文档。
 EXPOSE 8080 8081
 ENTRYPOINT ["/entrypoint.sh"]
