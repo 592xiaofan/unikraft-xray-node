@@ -26,6 +26,10 @@ RUN apk add --no-cache curl ca-certificates \
 FROM alpine:latest
 RUN apk add --no-cache ca-certificates
 COPY --from=fetch /usr/local/bin/xray /usr/local/bin/xray
+
+# 核心检查点：一定要有这行拷贝 cloudflared 的代码
+COPY --from=fetch-cf /usr/local/bin/cloudflared /usr/local/bin/cloudflared
+
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
