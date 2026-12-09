@@ -38,7 +38,7 @@ on:
       tag:
         description: "镜像标签"
         required: true
-        default: "tunnel"
+        default: "latest"
 
 permissions:
   contents: read
