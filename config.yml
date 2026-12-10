@@ -1,9 +1,0 @@
-tunnel: 6bca8840-f1d3-4c37-842e-82db2f61723a
-credentials-file: /root/.cloudflared/6bca8840-f1d3-4c37-842e-82db2f61723a.json
-
-ingress:
-  # 规则1：将 v.你的域名.com 的流量转发到本地 8081 端口（XHTTP）
-  - hostname: uni.xiaofan.eu.org
-    service: http://localhost:8081
-  # 规则2：所有其他请求返回 404（这是必须的“兜底”规则）
-  - service: http_status:404
